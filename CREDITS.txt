@@ -1,0 +1,9 @@
+SPINWAKE
+Design, programming and art: Christian Xavier Nieto
+
+Course, materials, logo and icon: made in code for this game
+Sound effects: synthesized in code
+
+Fonts
+Lilita One - Juan Montoreano - SIL Open Font License 1.1
+Nunito - The Nunito Project Authors - SIL Open Font License 1.1

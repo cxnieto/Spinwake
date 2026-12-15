@@ -133,6 +133,7 @@ public static class SpinwakeBuilder
         {
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", emission.Value);
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         }
         AssetDatabase.CreateAsset(m, $"{Gen}/{name}.mat");
         return m;

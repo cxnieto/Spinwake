@@ -1,21 +1,21 @@
 # Spinwake
 
-First-person obstacle course in Unity. You run a floating course over the sea against the clock: hop across pads, jump the sweeper arms, ride sliding platforms, get past the swinging hammers on the bridge, launch off the bounce pad and cross the spinning discs to the finish.
+First-person time trial over a white course floating above the clouds. Hop the pads, get past the sweeper arms, ride the sliding platforms, dodge the swinging hammers, launch off the bounce pad and cross the spinning discs to the finish.
 
-Fall in the water and you go back to the last checkpoint. Finish times get a bronze, silver or gold medal and your best time is saved.
+It started as POV Parkour, a Wipeout-style course from my first game dev class. v2 rebuilt it with clean white geometry where color tells you what things do: red is the main line, cyan moves or launches you, black hurts, gold is a shortcut.
+
+There are three hidden routes, each marked with a gold ring: a beam over the sweepers, a wall run next to the sliders and an outer rail past the hammers. Every checkpoint shows your split against your best run.
 
 ## Controls
 
 - WASD or left stick: move
 - Mouse or right stick: look
-- Space or gamepad A: jump (hold for height)
+- Space or gamepad A: jump (hold for height, press on a wall run to kick off)
 - Shift or left stick click: sprint
-- R: back to the last checkpoint
+- R or gamepad Y: back to the last checkpoint
 - Esc or Start: pause
-
-Look speed and volume can be changed from the title menu.
 
 ## Running it
 
 Unity 6000.3.15f1 (URP). Open `Assets/Spinwake/Scenes/Course.unity` and press Play.
-`Spinwake > Build Scene` rebuilds the course and `Spinwake > Build Windows` makes a build. The tests cover the clock formatting, records and medals.
+`Spinwake > Build Scene` rebuilds the course from the models in `Assets/Spinwake/Models`, `Spinwake > Build Windows` makes a build and `Spinwake > Clear Records` wipes the saved times. The tests cover the clock, split deltas, records, medals and route counting.

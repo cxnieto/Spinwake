@@ -7,16 +7,21 @@ public class Runner : MonoBehaviour
     public float walkSpeed = 7f, sprintSpeed = 10f, groundAccel = 70f, airAccel = 22f;
     public float jumpVelocity = 7.5f, fallGravity = 2.2f, coyoteTime = 0.12f, jumpBuffer = 0.14f;
     public float sensitivity = 0.09f;
+    public float wallRunTime = 1.8f, wallJumpPush = 6.5f;
 
     public Transform Eye { get; private set; }
     public bool Grounded { get; private set; }
     public bool InputEnabled { get; set; }
+    public bool WallRunning { get; private set; }
 
     Rigidbody body;
     Camera cam;
     float pitch, fallSpeed, lastGrounded, lastJumpPress = -1f, knockTimer, bob;
     Vector3 groundVelocity;
     bool wasGrounded, launched;
+    Vector3 wallNormal;
+    float wallTimer, tilt;
+    Collider lastWall;
 
     void Awake()
     {
@@ -38,6 +43,17 @@ public class Runner : MonoBehaviour
         pitch = 0f;
         Eye.localRotation = Quaternion.identity;
         knockTimer = 0f;
+        WallRunning = false;
+        lastWall = null;
+    }
+
+    public void Teleport(Vector3 position, float yaw, Vector3 velocity)
+    {
+        body.position = transform.position = position;
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        body.linearVelocity = velocity;
+        WallRunning = false;
+        lastWall = null;
     }
 
     public void Launch(float velocity)
@@ -67,7 +83,9 @@ public class Runner : MonoBehaviour
         if (pad != null) look += pad.rightStick.ReadValue() * 160f * Time.deltaTime;
 
         pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
-        Eye.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        float side = WallRunning ? -Mathf.Sign(Vector3.Dot(wallNormal, transform.right)) * 11f : 0f;
+        tilt = Mathf.Lerp(tilt, side, Time.deltaTime * 10f);
+        Eye.localRotation = Quaternion.Euler(pitch, 0f, tilt);
         transform.Rotate(0f, look.x, 0f);
 
         var k = Keyboard.current;
@@ -104,8 +122,22 @@ public class Runner : MonoBehaviour
         v.x = planar.x;
         v.z = planar.z;
 
+        bool jumpQueued = Time.time - lastJumpPress <= jumpBuffer;
+        UpdateWallRun(ref v, move);
+        if (WallRunning && jumpQueued)
+        {
+            Vector3 along = Vector3.ProjectOnPlane(transform.forward, wallNormal);
+            along.y = 0f;
+            v = along.normalized * Mathf.Max(new Vector2(v.x, v.z).magnitude, walkSpeed) + wallNormal * wallJumpPush;
+            v.y = jumpVelocity;
+            WallRunning = false;
+            lastJumpPress = -1f;
+            Sfx.Jump();
+            Fx.Puff(body.position + Vector3.up, 6);
+        }
+
         bool canJump = Time.time - lastGrounded <= coyoteTime;
-        if (canJump && Time.time - lastJumpPress <= jumpBuffer)
+        if (canJump && jumpQueued)
         {
             v.y = jumpVelocity + Mathf.Max(0f, groundVelocity.y);
             lastJumpPress = -1f;
@@ -117,8 +149,49 @@ public class Runner : MonoBehaviour
 
         bool holdingJump = (k != null && k.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
         if (v.y <= 0f) launched = false;
-        if (v.y < 0f || (!holdingJump && !launched)) v += Physics.gravity * ((fallGravity - 1f) * Time.fixedDeltaTime);
+        if (WallRunning) v += -Physics.gravity * (0.82f * Time.fixedDeltaTime);
+        else if (v.y < 0f || (!holdingJump && !launched)) v += Physics.gravity * ((fallGravity - 1f) * Time.fixedDeltaTime);
         body.linearVelocity = v;
+    }
+
+    void UpdateWallRun(ref Vector3 v, Vector2 move)
+    {
+        if (Grounded)
+        {
+            WallRunning = false;
+            lastWall = null;
+            return;
+        }
+        Vector3 chest = body.position + Vector3.up * 1f;
+        bool found = false;
+        foreach (float sideSign in new[] { 1f, -1f })
+        {
+            if (!Physics.Raycast(chest, transform.right * sideSign, out RaycastHit hit, 0.85f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            if (!hit.collider.GetComponentInParent<RunWall>()) continue;
+            if (!WallRunning && hit.collider == lastWall) continue;
+            found = true;
+            if (!WallRunning)
+            {
+                WallRunning = true;
+                wallTimer = wallRunTime;
+                lastWall = hit.collider;
+                v.y = Mathf.Max(v.y, 1.2f);
+                Sfx.Land();
+            }
+            wallNormal = hit.normal;
+            break;
+        }
+        if (WallRunning)
+        {
+            wallTimer -= Time.fixedDeltaTime;
+            Vector3 planar = new Vector3(v.x, 0f, v.z);
+            if (!found || wallTimer <= 0f || move.y < 0.1f || planar.magnitude < 3f) WallRunning = false;
+            else
+            {
+                v -= wallNormal * (Vector3.Dot(v, wallNormal) + 1.5f);
+                v.y = Mathf.Max(v.y, -1.5f);
+            }
+        }
     }
 
     void CheckGround()

@@ -1,23 +1,21 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public class Ui
 {
-    public static readonly Color Ink = new(0.13f, 0.11f, 0.24f), Coral = new(1f, 0.42f, 0.42f), Sun = new(1f, 0.82f, 0.4f),
-        Teal = new(0.18f, 0.77f, 0.71f), Cream = new(1f, 0.97f, 0.9f);
+    public static readonly Color Ink = new(0.106f, 0.118f, 0.165f), Paper = new(0.965f, 0.969f, 0.976f), Red = new(1f, 0.231f, 0.188f),
+        Gold = new(1f, 0.702f, 0f), Cyan = new(0.07f, 0.76f, 0.91f), Green = new(0.11f, 0.75f, 0.43f), Dim = new(0.106f, 0.118f, 0.165f, 0.6f);
 
     public readonly RectTransform Root;
-    readonly Font display, body;
-    readonly Sprite rounded;
+    public readonly Font Title, Condensed, Body;
 
     public Ui(string name, int order)
     {
-        display = Resources.Load<Font>("Fonts/LilitaOne-Regular");
-        body = Resources.Load<Font>("Fonts/Nunito-Bold");
-        var tex = Resources.Load<Texture2D>("UI/rounded");
-        rounded = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, new Vector4(24, 24, 24, 24));
-
+        Title = Resources.Load<Font>("Fonts/BarlowCondensed-ExtraBoldItalic");
+        Condensed = Resources.Load<Font>("Fonts/BarlowCondensed-SemiBold");
+        Body = Resources.Load<Font>("Fonts/Barlow-SemiBold");
         var go = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         var canvas = go.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -29,6 +27,8 @@ public class Ui
         Root = (RectTransform)go.transform;
     }
 
+    public static Sprite Sprite(string name) => Resources.Load<Sprite>("UI/" + name);
+
     public static RectTransform Place(GameObject go, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
     {
         var rect = (RectTransform)go.transform;
@@ -39,15 +39,17 @@ public class Ui
         return rect;
     }
 
-    public RectTransform Panel(Transform parent, Vector2 anchor, Vector2 position, Vector2 size, Color color)
+    public Image Image(Transform parent, string sprite, Vector2 anchor, Vector2 position, Vector2 size, Color? color = null)
     {
-        var go = new GameObject("Panel", typeof(RectTransform), typeof(Image));
+        var go = new GameObject(sprite, typeof(RectTransform), typeof(Image));
         var image = go.GetComponent<Image>();
-        image.sprite = rounded;
-        image.type = Image.Type.Sliced;
-        image.color = color;
+        image.sprite = Sprite(sprite);
+        image.type = image.sprite && image.sprite.border != Vector4.zero ? UnityEngine.UI.Image.Type.Sliced : UnityEngine.UI.Image.Type.Simple;
+        image.preserveAspect = image.type == UnityEngine.UI.Image.Type.Simple && sprite != "white";
+        image.color = color ?? Color.white;
         image.raycastTarget = false;
-        return Place(go, parent, anchor, position, size);
+        Place(go, parent, anchor, position, size);
+        return image;
     }
 
     public RectTransform Group(Transform parent)
@@ -61,62 +63,78 @@ public class Ui
         return rect;
     }
 
-    public Text Label(Transform parent, string text, int size, Vector2 anchor, Vector2 position, Color color, bool title = false, TextAnchor align = TextAnchor.MiddleCenter)
+    public Text Label(Transform parent, string text, int size, Vector2 anchor, Vector2 position, Color color, Font font = null,
+        TextAnchor align = TextAnchor.MiddleCenter, float width = 1400f)
     {
-        var go = new GameObject("Label", typeof(RectTransform), typeof(Text), typeof(Shadow));
-        Place(go, parent, anchor, position, new Vector2(1400f, size * 1.4f));
+        var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        Place(go, parent, anchor, position, new Vector2(width, size * 1.3f));
         var label = go.GetComponent<Text>();
         label.text = text;
-        label.font = title ? display : body;
+        label.font = font ? font : Body;
         label.fontSize = size;
         label.color = color;
         label.alignment = align;
         label.raycastTarget = false;
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         label.verticalOverflow = VerticalWrapMode.Overflow;
-        var shadow = go.GetComponent<Shadow>();
-        shadow.effectColor = new Color(0f, 0f, 0f, title ? 0.35f : 0.2f);
-        shadow.effectDistance = title ? new Vector2(0f, -5f) : new Vector2(0f, -2f);
         return label;
     }
 
-    public UnityEngine.UI.Button MakeButton(Transform parent, string text, Vector2 anchor, Vector2 position, Color color, UnityAction action, float width = 380f)
+    public Text Outline(Text label, Color color, float distance = 3f)
     {
-        var rect = Panel(parent, anchor, position, new Vector2(width, 84f), Color.white);
-        rect.name = text;
-        var image = rect.GetComponent<Image>();
+        var o = label.gameObject.AddComponent<UnityEngine.UI.Outline>();
+        o.effectColor = color;
+        o.effectDistance = new Vector2(distance, -distance);
+        return label;
+    }
+
+    public RectTransform Tag(Transform parent, string text, Vector2 anchor, Vector2 position)
+    {
+        float width = text.Length * 15f + 40f;
+        var tag = Image(parent, "tag", anchor, position, new Vector2(width, 40f)).rectTransform;
+        Label(tag, text, 26, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Paper, Condensed, TextAnchor.MiddleCenter, width);
+        return tag;
+    }
+
+    public Button MakeButton(Transform parent, string text, Vector2 anchor, Vector2 position, UnityAction action, float width = 480f)
+    {
+        var image = Image(parent, "button", anchor, position, new Vector2(width, 84f));
         image.raycastTarget = true;
-        var button = rect.gameObject.AddComponent<UnityEngine.UI.Button>();
-        var colors = button.colors;
-        colors.normalColor = color;
-        colors.highlightedColor = Color.Lerp(color, Color.white, 0.35f);
-        colors.selectedColor = Color.Lerp(color, Color.white, 0.35f);
-        colors.pressedColor = Color.Lerp(color, Color.black, 0.15f);
-        colors.fadeDuration = 0.08f;
-        button.colors = colors;
+        image.name = text;
+        var button = image.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.SpriteSwap;
+        var on = Sprite("button_on");
+        button.spriteState = new SpriteState { highlightedSprite = on, selectedSprite = on, pressedSprite = on };
+        button.targetGraphic = image;
         button.onClick.AddListener(Sfx.Click);
         button.onClick.AddListener(action);
-        rect.gameObject.AddComponent<ButtonBounce>();
-        var label = Label(rect, text, 40, new Vector2(0.5f, 0.5f), new Vector2(0f, 2f), Color.white, true);
-        label.rectTransform.sizeDelta = new Vector2(width, 84f);
+        var label = Label(image.rectTransform, text, 38, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Ink, Condensed, TextAnchor.MiddleCenter, width);
+        image.gameObject.AddComponent<ButtonFeel>().label = label;
         return button;
     }
 }
 
-public class ButtonBounce : MonoBehaviour, UnityEngine.EventSystems.ISelectHandler, UnityEngine.EventSystems.IDeselectHandler,
-    UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler
+public class ButtonFeel : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerExitHandler
 {
-    float target = 1f;
+    public Text label;
+    bool hover, selected;
 
     void OnEnable()
     {
-        target = 1f;
+        hover = selected = false;
         transform.localScale = Vector3.one;
     }
 
-    void Update() => transform.localScale = Vector3.one * Mathf.Lerp(transform.localScale.x, target, Time.unscaledDeltaTime * 14f);
-    public void OnSelect(UnityEngine.EventSystems.BaseEventData e) => target = 1.07f;
-    public void OnDeselect(UnityEngine.EventSystems.BaseEventData e) => target = 1f;
-    public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) => target = 1.07f;
-    public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) => target = 1f;
+    void Update()
+    {
+        bool lit = hover || selected;
+        if (label) label.color = lit ? Ui.Paper : Ui.Ink;
+        float target = lit ? 1.04f : 1f;
+        transform.localScale = Vector3.one * Mathf.Lerp(transform.localScale.x, target, Time.unscaledDeltaTime * 14f);
+    }
+
+    public void OnSelect(BaseEventData e) => selected = true;
+    public void OnDeselect(BaseEventData e) => selected = false;
+    public void OnPointerEnter(PointerEventData e) => hover = true;
+    public void OnPointerExit(PointerEventData e) => hover = false;
 }

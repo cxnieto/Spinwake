@@ -43,9 +43,9 @@ public static class Fx
     static void Ensure()
     {
         if (puff) return;
-        puff = Make("FX Puff", new Color(1f, 1f, 1f, 0.8f), new Color(0.9f, 0.92f, 1f, 0.5f), 0.45f, 2.2f, 0.5f, -0.05f, false);
-        splash = Make("FX Splash", new Color(0.75f, 0.95f, 1f, 0.9f), new Color(0.3f, 0.75f, 0.95f, 0.8f), 0.4f, 9f, 1.1f, 1.6f, false);
-        confetti = Make("FX Confetti", new Color(1f, 0.42f, 0.42f), new Color(0.4f, 0.85f, 1f), 0.22f, 12f, 3f, 0.6f, true);
+        puff = Make("FX Puff", new Color(0.72f, 0.75f, 0.82f, 0.8f), new Color(0.85f, 0.87f, 0.92f, 0.5f), 0.45f, 2.2f, 0.5f, -0.05f, false);
+        splash = Make("FX Splash", new Color(1f, 1f, 1f, 0.9f), new Color(0.82f, 0.86f, 0.93f, 0.8f), 0.9f, 7f, 1.4f, 0.3f, false);
+        confetti = Make("FX Confetti", new Color(1f, 0.231f, 0.188f), new Color(0.07f, 0.76f, 0.91f), 0.22f, 12f, 3f, 0.6f, true);
         var main = confetti.main;
         main.startColor = new ParticleSystem.MinMaxGradient(Palette()) { mode = ParticleSystemGradientMode.RandomColor };
         var shape = confetti.shape;
@@ -59,8 +59,8 @@ public static class Fx
         var g = new Gradient();
         g.SetKeys(new[]
         {
-            new GradientColorKey(new Color(1f, 0.42f, 0.42f), 0f), new GradientColorKey(new Color(1f, 0.82f, 0.4f), 0.33f),
-            new GradientColorKey(new Color(0.18f, 0.77f, 0.71f), 0.66f), new GradientColorKey(new Color(0.56f, 0.49f, 1f), 1f)
+            new GradientColorKey(new Color(1f, 0.231f, 0.188f), 0f), new GradientColorKey(new Color(1f, 0.702f, 0f), 0.33f),
+            new GradientColorKey(new Color(0.07f, 0.76f, 0.91f), 0.66f), new GradientColorKey(new Color(0.106f, 0.118f, 0.165f), 1f)
         }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
         g.mode = GradientMode.Fixed;
         return g;

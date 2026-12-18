@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 6a1da6f6c402620449a062be46ffb0f2
+guid: bff99cbddef099e49918b4cd4b909eeb
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Lilita One
+  - Barlow
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

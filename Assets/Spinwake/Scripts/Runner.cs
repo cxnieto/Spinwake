@@ -164,7 +164,7 @@ public class Runner : MonoBehaviour
         }
         Vector3 chest = body.position + Vector3.up * 1f;
         bool found = false;
-        foreach (float sideSign in new[] { 1f, -1f })
+        for (int sideSign = 1; sideSign >= -1; sideSign -= 2)
         {
             if (!Physics.Raycast(chest, transform.right * sideSign, out RaycastHit hit, 0.85f, ~0, QueryTriggerInteraction.Ignore)) continue;
             if (!hit.collider.GetComponentInParent<RunWall>()) continue;

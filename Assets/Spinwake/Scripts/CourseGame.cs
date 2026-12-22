@@ -27,6 +27,7 @@ public class CourseGame : MonoBehaviour
     float[] splits, bestSplits;
     Ui ui;
     RectTransform menu, hud, pause, results, splitRows;
+    int shownCheckpoint = -1;
     Text timer, toast, count, cpLabel, splitLabel, deltaLabel, menuBest, resultTime, resultNote, resultRoutes, sensitivityLabel, volumeLabel;
     Image menuMedal, resultMedal;
     Image[] menuRoutes, hudRoutes, resultRouteIcons;
@@ -53,6 +54,12 @@ public class CourseGame : MonoBehaviour
         for (int i = 0; i < RouteCount; i++)
             icons[i] = ui.Image(parent, "route_off", anchor, position + new Vector2(i * size * 1.2f, 0f), Vector2.one * size);
         return icons;
+    }
+
+    void HudRoutes(int mask)
+    {
+        SetDiamonds(hudRoutes, 7);
+        for (int i = 0; i < hudRoutes.Length; i++) hudRoutes[i].color = (mask & 1 << i) != 0 ? Color.white : new Color(1f, 1f, 1f, 0.35f);
     }
 
     static void SetDiamonds(Image[] icons, int mask)
@@ -101,12 +108,12 @@ public class CourseGame : MonoBehaviour
         ui.Image(hud, "white", top, new Vector2(0f, -176f), new Vector2(200f, 12f), Ui.Red);
         var cpTag = ui.Image(hud, "tag", topLeft, new Vector2(60f, -50f), new Vector2(150f, 40f)).rectTransform;
         cpLabel = ui.Label(cpTag, "", 26, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Ui.Paper, ui.Condensed, TextAnchor.MiddleCenter, 150f);
-        splitLabel = ui.Label(hud, "", 34, topLeft, new Vector2(60f, -100f), Ui.Ink, ui.Condensed, TextAnchor.UpperLeft, 500f);
+        splitLabel = ui.Outline(ui.Label(hud, "", 34, topLeft, new Vector2(60f, -100f), Ui.Paper, ui.Condensed, TextAnchor.UpperLeft, 500f), Ui.Ink, 2f);
         splitLabel.rectTransform.pivot = topLeft;
-        deltaLabel = ui.Label(hud, "", 54, topLeft, new Vector2(58f, -138f), Ui.Green, ui.Title, TextAnchor.UpperLeft, 500f);
+        deltaLabel = ui.Outline(ui.Label(hud, "", 54, topLeft, new Vector2(58f, -138f), Ui.Green, ui.Title, TextAnchor.UpperLeft, 500f), Ui.Ink, 2f);
         deltaLabel.rectTransform.pivot = topLeft;
         hudRoutes = Diamonds(hud, new Vector2(1f, 1f), new Vector2(-170f, -76f), 40f);
-        ui.Label(hud, "ROUTES", 26, new Vector2(1f, 1f), new Vector2(-122f, -116f), Ui.Ink, ui.Condensed, TextAnchor.MiddleCenter, 200f);
+        ui.Outline(ui.Label(hud, "ROUTES", 26, new Vector2(1f, 1f), new Vector2(-122f, -116f), Ui.Paper, ui.Condensed, TextAnchor.MiddleCenter, 200f), Ui.Ink, 2f);
         toast = ui.Outline(ui.Label(hud, "", 64, new Vector2(0.5f, 0.5f), new Vector2(0f, 220f), Ui.Gold, ui.Title), Ui.Ink, 3f);
         count = ui.Outline(ui.Label(hud, "", 260, new Vector2(0.5f, 0.5f), new Vector2(0f, 40f), Ui.Ink, ui.Title), Ui.Paper, 4f);
         ui.Image(hud, "white", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(10f, 10f), Ui.Ink);
@@ -184,7 +191,7 @@ public class CourseGame : MonoBehaviour
         System.Array.Clear(splits, 0, splits.Length);
         toast.text = "";
         timer.text = RaceClock.Format(0f);
-        SetDiamonds(hudRoutes, 0);
+        HudRoutes(0);
         state = State.Countdown;
         Sfx.Beep();
         Show(hud);
@@ -231,7 +238,7 @@ public class CourseGame : MonoBehaviour
     {
         if (state != State.Running || (routes & (1 << index)) != 0) return;
         routes |= 1 << index;
-        SetDiamonds(hudRoutes, routes);
+        HudRoutes(routes);
         Toast("SHORTCUT FOUND", Ui.Gold);
         Sfx.Check();
         Fx.Puff(at, 20);
@@ -357,7 +364,7 @@ public class CourseGame : MonoBehaviour
         toast.color = new Color(c.r, c.g, c.b, Mathf.Clamp01(toastTimer * 2f));
         deltaTimer -= Time.deltaTime;
         if (deltaTimer <= 0f) splitLabel.text = deltaLabel.text = "";
-        cpLabel.text = $"CP {checkpoint} / {checkpointsTotal}";
+        if (shownCheckpoint != checkpoint) cpLabel.text = $"CP {shownCheckpoint = checkpoint} / {checkpointsTotal}";
     }
 
     void Respawn()

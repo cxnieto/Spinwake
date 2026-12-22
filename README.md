@@ -2,9 +2,16 @@
 
 First-person time trial over a white course floating above the clouds. Hop the pads, get past the sweeper arms, ride the sliding platforms, dodge the swinging hammers, launch off the bounce pad and cross the spinning discs to the finish.
 
+![The beam over the sweepers](Docs/beam.jpg)
+
 It started as POV Parkour, a Wipeout-style course from my first game dev class. v2 rebuilt it with clean white geometry where color tells you what things do: red is the main line, cyan moves or launches you, black hurts, gold is a shortcut.
 
 There are three hidden routes, each marked with a gold ring: a beam over the sweepers, a wall run next to the sliders and an outer rail past the hammers. Every checkpoint shows your split against your best run.
+
+| | |
+|---|---|
+| ![Menu](Docs/menu.jpg) | ![The hammers](Docs/hammers.jpg) |
+| ![The wall run](Docs/wall-run.jpg) | ![The outer rail](Docs/rail.jpg) |
 
 ## Controls
 

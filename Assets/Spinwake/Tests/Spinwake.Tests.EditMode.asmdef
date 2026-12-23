@@ -2,6 +2,7 @@
     "name": "Spinwake.Tests.EditMode",
     "references": [
         "Spinwake.Core",
+        "Spinwake.Game",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

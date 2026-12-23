@@ -1,5 +1,6 @@
 {
     "name": "Spinwake.Core",
     "references": [],
+    "noEngineReferences": true,
     "autoReferenced": true
 }

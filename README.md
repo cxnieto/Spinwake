@@ -1,28 +1,41 @@
 # Spinwake
 
-First-person time trial over a white course floating above the clouds. Hop the pads, get past the sweeper arms, ride the sliding platforms, dodge the swinging hammers, launch off the bounce pad and cross the spinning discs to the finish.
+First-person parkour against the clock. Five worlds over the clouds, twenty courses, and a wall of black shards behind you at the end of each world.
 
-![The beam over the sweepers](Docs/beam.jpg)
+![Midnight](Docs/midnight.jpg)
 
-It started as POV Parkour, a Wipeout-style course from my first game dev class. v2 rebuilt it with clean white geometry where color tells you what things do: red is the main line, cyan moves or launches you, black hurts, gold is a shortcut.
+It started as POV Parkour, a Wipeout-style course from my first game dev class. The colors have kept the same meaning since version 2: red is the way, cyan moves you, black hurts and gold is a secret.
 
-There are three hidden routes, each marked with a gold ring: a beam over the sweepers, a wall run next to the sliders and an outer rail past the hammers. Every checkpoint shows your split against your best run.
+## What is in it
+
+- 20 courses in 5 worlds, each with checkpoints, splits, four medals and hidden rings
+- Sprint, slide, wall runs, rails, hooks, fans, boost strips and pads
+- Cups against five rivals, a No Falls run through every course and a new course every day
+- A course editor with six slots; a course is a line of text, so you can copy it and send it to somebody
+- Ghosts of your best run, gold and the wake medal
+- 30 trophies, English and Spanish, keyboard and gamepad
 
 | | |
 |---|---|
-| ![Menu](Docs/menu.jpg) | ![The hammers](Docs/hammers.jpg) |
-| ![The wall run](Docs/wall-run.jpg) | ![The outer rail](Docs/rail.jpg) |
+| ![Menu](Docs/menu.jpg) | ![Rooftops](Docs/rooftops.jpg) |
+| ![Storm](Docs/storm.jpg) | ![Orbit](Docs/orbit.jpg) |
+
 
 ## Controls
 
-- WASD or left stick: move
-- Mouse or right stick: look
-- Space or gamepad A: jump (hold for height, press on a wall run to kick off)
-- Shift or left stick click: sprint
-- R or gamepad Y: back to the last checkpoint
-- Esc or Start: pause
+| | Keyboard | Gamepad |
+|---|---|---|
+| Move | WASD | left stick |
+| Look | mouse | right stick |
+| Jump (hold to go higher) | Space | A |
+| Slide | Ctrl or C | B |
+| Hook | E or mouse button | RB or RT |
+| Back to the checkpoint | R | Y |
+| Restart | T | Select |
+| Pause | Esc | Start |
 
-## Running it
+## How it is made
 
-Unity 6000.3.15f1 (URP). Open `Assets/Spinwake/Scenes/Course.unity` and press Play.
-`Spinwake > Build Scene` rebuilds the course from the models in `Assets/Spinwake/Models`, `Spinwake > Build Windows` makes a build and `Spinwake > Clear Records` wipes the saved times. The tests cover the clock, split deltas, records, medals and route counting.
+Unity 6000.3.15f1 (URP). Open `Assets/Spinwake/Scenes/Game.unity` and press Play.
+
+The courses are in the world scenes as prefabs, so you can move a piece in the editor and the game follows. Course names, times and light are ScriptableObjects in `Data/`. The movement runs in plain C# at 120 steps per second, apart from Unity, which lets the tests run a bot through every course and check that it can be finished and that no hidden ring is out of reach.

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a02080bc05f394a4cb2134c6578acfe7, type: 3}
+  m_Name: Escape
+  m_EditorClassIdentifier: Spinwake.Game::WorldCard
+  scene: Escape
+  title: Rooftops
+  text: Walls to run on and bars to slide under, with the sun going down.
+  courses:
+  - {fileID: 11400000, guid: 96dc1d258a198ce4fad0e79407147ee6, type: 2}
+  - {fileID: 11400000, guid: 2edbb31cd3f752c4d8414d5fed0981c2, type: 2}
+  - {fileID: 11400000, guid: 9d05eb830068b9d49b35e777c5618cf1, type: 2}
+  - {fileID: 11400000, guid: 72d61376d7f0fa942ba110df97063c38, type: 2}
+  song: {fileID: 8300000, guid: ae2fe0652992f6c49961d4f8b329b8f1, type: 3}
+  palette: {fileID: 2100000, guid: 7e775d945d1d3674d8360694f0107726, type: 2}
+  sky: {fileID: 2100000, guid: 96668f307299489468d68edecbb0185e, type: 2}
+  picture: {fileID: 2800000, guid: c3725850941209843a7145c5820e3f1b, type: 3}
+  skyLight: {r: 0.78039217, g: 0.6039216, b: 0.627451, a: 1}
+  equator: {r: 0.8509804, g: 0.6313726, b: 0.5176471, a: 1}
+  ground: {r: 0.5411765, g: 0.39215687, b: 0.4392157, a: 1}
+  fog: {r: 0.9490196, g: 0.7058824, b: 0.54901963, a: 1}
+  sun: {r: 1, g: 0.7019608, b: 0.43137255, a: 1}
+  sunPower: 1.9
+  fogStart: 80
+  fogEnd: 460
+  pillars: 1
+  sunAngle: {x: 16, y: -58, z: 0}

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a02080bc05f394a4cb2134c6578acfe7, type: 3}
+  m_Name: Orbit
+  m_EditorClassIdentifier: Spinwake.Game::WorldCard
+  scene: Orbit
+  title: Orbit
+  text: All of it at once, where falling takes longer.
+  courses:
+  - {fileID: 11400000, guid: 948cf1700cdc2824da8612ba2591d1b8, type: 2}
+  - {fileID: 11400000, guid: 9b1d7db7776d6b547b3de65c58e812fa, type: 2}
+  - {fileID: 11400000, guid: 898010a114c72fc40a43c2c3084e0e21, type: 2}
+  - {fileID: 11400000, guid: c34e1598cc67c8240937f01b2134d623, type: 2}
+  song: {fileID: 8300000, guid: ec20a0b23da96594eb9e45cb22aacd07, type: 3}
+  palette: {fileID: 2100000, guid: d9d1496c6b7fa254abed3887d270b38f, type: 2}
+  sky: {fileID: 2100000, guid: ed96fa61cb0fa824ba262f1891af6b25, type: 2}
+  picture: {fileID: 2800000, guid: bf002a481be4c694584b35310b1acc1d, type: 3}
+  skyLight: {r: 0.43137255, g: 0.40784314, b: 0.6901961, a: 1}
+  equator: {r: 0.3529412, g: 0.32941177, b: 0.5882353, a: 1}
+  ground: {r: 0.22745098, g: 0.20392157, b: 0.4392157, a: 1}
+  fog: {r: 0.105882354, g: 0.09019608, b: 0.2509804, a: 1}
+  sun: {r: 1, g: 0.9529412, b: 0.8627451, a: 1}
+  sunPower: 1.9
+  fogStart: 220
+  fogEnd: 1100
+  pillars: 0
+  sunAngle: {x: 34, y: -70, z: 0}

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 5-1 Airlock
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: Airlock
+  line: rail2 hook1 cp> wall3 cp fan disc3r cp< boost2 cp> hookr2 cp lift2 rail2
+    end
+  tip: Everything you know, higher up
+  par: 31.7
+  chase: 0
+  ghost: {fileID: 4900000, guid: 2cfcf7002e6d0dc4f926856a908202d4, type: 3}

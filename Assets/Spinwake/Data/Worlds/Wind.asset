@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a02080bc05f394a4cb2134c6578acfe7, type: 3}
+  m_Name: Wind
+  m_EditorClassIdentifier: Spinwake.Game::WorldCard
+  scene: Wind
+  title: Storm
+  text: Hooks, fans and a wind that wants you down.
+  courses:
+  - {fileID: 11400000, guid: 5ece91e2e6d4786408ac0c68a153f467, type: 2}
+  - {fileID: 11400000, guid: 6f19e0a07ca50e447b3d81b7aef7f7a2, type: 2}
+  - {fileID: 11400000, guid: 4e2aa88a024fd8843908a8adc8b82f61, type: 2}
+  - {fileID: 11400000, guid: a3411485be7028b409241220416b2283, type: 2}
+  song: {fileID: 8300000, guid: fb92f324e62a75c49b3475758574fc2e, type: 3}
+  palette: {fileID: 2100000, guid: 762fcec8474b07b4c9fde9bb50468428, type: 2}
+  sky: {fileID: 2100000, guid: ddfcf4d0c7e57e44995e08d36db1724b, type: 2}
+  picture: {fileID: 2800000, guid: df8d53d4b69aaec4dbdf5f2a40e13cfe, type: 3}
+  skyLight: {r: 0.56078434, g: 0.6392157, b: 0.65882355, a: 1}
+  equator: {r: 0.6039216, g: 0.6627451, b: 0.6666667, a: 1}
+  ground: {r: 0.36862746, g: 0.43137255, b: 0.45490196, a: 1}
+  fog: {r: 0.5764706, g: 0.64705884, b: 0.6627451, a: 1}
+  sun: {r: 0.8666667, g: 0.92156863, b: 0.91764706, a: 1}
+  sunPower: 0.95
+  fogStart: 60
+  fogEnd: 330
+  pillars: 1
+  sunAngle: {x: 62, y: 20, z: 0}

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 2-4 Down the Block
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: Down the Block
+  line: bars2 cp wall2 cp> press2r cp drop hop3 cp< bars3 cp wallr3 cp> crumble4
+    end
+  tip: The street is not safe either
+  par: 20.2
+  chase: 6.8
+  ghost: {fileID: 4900000, guid: 7d5e3bd6170f5f34ba15dfa5276ef905, type: 3}

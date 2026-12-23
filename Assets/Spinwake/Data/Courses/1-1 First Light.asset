@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 1-1 First Light
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: First Light
+  line: hop4 cp armsr cp slider3 cp ham3r cp pad disc3 end
+  tip: Space jumps, and it goes higher if you hold it
+  par: 13.7
+  chase: 0
+  ghost: {fileID: 4900000, guid: 0fd1836fccbfe6947931ffc02fedb2d2, type: 3}

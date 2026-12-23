@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 4-3 Eye of It
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: Eye of It
+  line: fanr crumble4 cp> hook3 cp< arms press2r cp< fan rail2 cp drop hook1 end
+  tip: Fans lift you up. Steer while you rise
+  par: 20.7
+  chase: 0
+  ghost: {fileID: 4900000, guid: 0a704394a7a47624cba30599b41eaf12, type: 3}

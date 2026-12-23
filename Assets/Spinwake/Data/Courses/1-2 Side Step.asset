@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 1-2 Side Step
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: Side Step
+  line: steps3 cp> beam2 hop3r cp< disc2 cp slide3 crumble3r cp> pad hop3 end
+  tip: Gold means a shortcut. The small pad throws you up to the beam
+  par: 14.7
+  chase: 0
+  ghost: {fileID: 4900000, guid: a3d5f3ed336cab543b9b638a47384e15, type: 3}

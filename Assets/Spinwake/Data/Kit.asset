@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b25453f8cb5514749b7d99a0c8e7eda4, type: 3}
+  m_Name: Kit
+  m_EditorClassIdentifier: Spinwake.Game::Kit
+  parts:
+  - {fileID: 4596941654737262461, guid: f50030da8c81ae843aef33cc0cf03234, type: 3}
+  - {fileID: 142939584772573379, guid: 00ae7b0c3ddc99c4c84290a82d88e31a, type: 3}
+  - {fileID: 183022338005980299, guid: 8c80c7a8bc4cd624aa46d874fffef246, type: 3}
+  - {fileID: 8737663893449512312, guid: bfbb9347d57325344a736509b8fde3f4, type: 3}
+  - {fileID: 3902366355137597221, guid: 390eb64deef386c428fecb065ecd6755, type: 3}
+  - {fileID: 8338009781275697980, guid: eb7dea0a0e2c494439305c08e679d702, type: 3}
+  - {fileID: 2527538999172597291, guid: 9e1a4940cf842f440a4adbfc52f988c8, type: 3}
+  - {fileID: 8235759544158985488, guid: 1dbb6ded1d561574c8454273dc2375dd, type: 3}
+  - {fileID: 6449324544286914915, guid: 63982aa227e050545884699a993fee7f, type: 3}
+  - {fileID: 606697075868219079, guid: eec29a70ee2b76a4a84cfac3fa3fdd73, type: 3}
+  - {fileID: 1080035567088836491, guid: 70ce4bd5d6738aa4da4b8f8665965dbc, type: 3}
+  - {fileID: 4219076054587377468, guid: c434d3ea835932f4f9b13cd69aaf4adb, type: 3}
+  - {fileID: 4416052201668865749, guid: 722487f674616f34d8c0a9abdac4578b, type: 3}
+  - {fileID: 3151582853320401014, guid: 8385ef842b7a6d64f8d7faf904b9f6e5, type: 3}
+  - {fileID: 1253358795267008874, guid: 1914651f2b9e4a344b35526424fd0b16, type: 3}
+  - {fileID: 8364159260936742726, guid: 6bc72a0277b0f4940b672504ae750551, type: 3}
+  - {fileID: 2579574362688255017, guid: c740732e81e3f424f9b62ab44d50f7d0, type: 3}
+  - {fileID: 3977859636509238168, guid: 82304b6a3dd1f5647aac69ee9230ed54, type: 3}
+  - {fileID: 3019853257199501031, guid: d80a6e1f53793084f936e0a6004ff4ca, type: 3}
+  - {fileID: 6294322361162472904, guid: ba47cb1dc35f7234089c3c8b84324914, type: 3}
+  - {fileID: 7249734113409342786, guid: ab4e2268a5e3a7743b40b70781eadabe, type: 3}
+  - {fileID: 4312281688029541243, guid: b7044317a163f9247a9647cac66e306d, type: 3}
+  - {fileID: 331758931562819672, guid: 158730d287f617a48841c9fd0b333c78, type: 3}
+  - {fileID: 392776582167996521, guid: 642a4fcfde61d32448253ca67c2dc399, type: 3}
+  - {fileID: 8474634676015583237, guid: 4f852886036ca264da6ed177718cc0ab, type: 3}
+  - {fileID: 8425846925388985204, guid: a8121faf8c7e2f949aa6a2308f12502d, type: 3}
+  - {fileID: 3765346773153246428, guid: f7857a0d2bb5e9a47a3ab7a95383ff53, type: 3}
+  - {fileID: 5665508992579038210, guid: 9d02154109bf89643af7cf3de0717069, type: 3}
+  - {fileID: 6982724656316811610, guid: 9eabfcd6de496fe43b5ac3ba7d181a31, type: 3}
+  pillar: {fileID: 9203677004849081042, guid: b262428daa45bb140b69fcb22d948d05, type: 3}

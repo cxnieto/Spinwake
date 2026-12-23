@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 617d5cb534d195246998fab8341bc3d6, type: 3}
+  m_Name: 5-4 Spinwake
+  m_EditorClassIdentifier: Spinwake.Game::CourseCard
+  title: Spinwake
+  line: hop4 wall2 cp hook2 cp> rail3r cp< press2 bars2 cp> fan crumble4 cp boost2
+    cp< ham3r cp> wall3 hook2 end
+  tip: This is it
+  par: 34.6
+  chase: 7.6
+  ghost: {fileID: 4900000, guid: 7918f130a8940fa448c5498d324098d7, type: 3}

@@ -6,8 +6,23 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Spinwake/Scenes/Course.unity
-    guid: 6423a340a080ec44db78de1800a1ed1a
+    path: Assets/Spinwake/Scenes/Game.unity
+    guid: c89b7a657b6021248bfa4d19186536f3
+  - enabled: 1
+    path: Assets/Spinwake/Scenes/Light.unity
+    guid: 1994eeceac10add4f8139d7c55315210
+  - enabled: 1
+    path: Assets/Spinwake/Scenes/Escape.unity
+    guid: 4cfeb9832e3897f40ab935be81e47158
+  - enabled: 1
+    path: Assets/Spinwake/Scenes/Night.unity
+    guid: dac2b39193250764fb5c0f7770417c85
+  - enabled: 1
+    path: Assets/Spinwake/Scenes/Wind.unity
+    guid: 3901da08c6417704c802c6450e30cdd3
+  - enabled: 1
+    path: Assets/Spinwake/Scenes/Orbit.unity
+    guid: 72e35c108d5724b488d3733dbd5beabe
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

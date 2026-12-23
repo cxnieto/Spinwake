@@ -28,6 +28,8 @@ public class Ui
     }
 
     public static Sprite Sprite(string name) => Resources.Load<Sprite>("UI/" + name);
+    static readonly System.Collections.Generic.Dictionary<Texture2D, Sprite> cut = new();
+    public static Sprite Of(Texture2D t) => cut.TryGetValue(t, out var s) && s ? s : cut[t] = UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f));
 
     public static RectTransform Place(GameObject go, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
     {
@@ -69,7 +71,7 @@ public class Ui
         var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
         Place(go, parent, anchor, position, new Vector2(width, size * 1.3f));
         var label = go.GetComponent<Text>();
-        label.text = text;
+        label.text = L.T(text);
         label.font = font ? font : Body;
         label.fontSize = size;
         label.color = color;
@@ -78,6 +80,39 @@ public class Ui
         label.horizontalOverflow = HorizontalWrapMode.Overflow;
         label.verticalOverflow = VerticalWrapMode.Overflow;
         return label;
+    }
+
+    /// One line that shrinks when the words are longer in the other language.
+    public Text Fit(Transform parent, string text, int size, Vector2 anchor, Vector2 position, Color color, float width, Font font = null, TextAnchor align = TextAnchor.MiddleCenter)
+    {
+        var label = Label(parent, text, size, anchor, position, color, font, align, width);
+        label.resizeTextForBestFit = true;
+        (label.resizeTextMaxSize, label.resizeTextMinSize) = (size, 14);
+        label.horizontalOverflow = HorizontalWrapMode.Wrap;
+        label.verticalOverflow = VerticalWrapMode.Truncate;
+        return label;
+    }
+
+    public Text Lines(Transform parent, string text, int size, Vector2 anchor, Vector2 position, Color color, Vector2 box, TextAnchor align = TextAnchor.UpperLeft, Font font = null)
+    {
+        var label = Fit(parent, text, size, anchor, position, color, box.x, font, align);
+        label.rectTransform.sizeDelta = box;
+        return label;
+    }
+
+    /// A card that can be pressed; the caller draws on it.
+    public Button Tile(Transform parent, Vector2 anchor, Vector2 position, Vector2 size, bool chosen, UnityAction action)
+    {
+        var image = Image(parent, chosen ? "tile_on" : "tile", anchor, position, size);
+        image.raycastTarget = true;
+        var button = image.gameObject.AddComponent<Button>();
+        button.transition = Selectable.Transition.SpriteSwap;
+        var on = Sprite("tile_lit");
+        button.spriteState = new SpriteState { highlightedSprite = on, selectedSprite = on, pressedSprite = on };
+        button.targetGraphic = image;
+        button.onClick.AddListener(Sfx.Click);
+        button.onClick.AddListener(action);
+        return button;
     }
 
     public Text Outline(Text label, Color color, float distance = 3f)
@@ -90,15 +125,16 @@ public class Ui
 
     public RectTransform Tag(Transform parent, string text, Vector2 anchor, Vector2 position)
     {
+        text = L.T(text);
         float width = text.Length * 15f + 40f;
         var tag = Image(parent, "tag", anchor, position, new Vector2(width, 40f)).rectTransform;
         Label(tag, text, 26, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Paper, Condensed, TextAnchor.MiddleCenter, width);
         return tag;
     }
 
-    public Button MakeButton(Transform parent, string text, Vector2 anchor, Vector2 position, UnityAction action, float width = 480f)
+    public Button MakeButton(Transform parent, string text, Vector2 anchor, Vector2 position, UnityAction action, float width = 480f, float height = 84f)
     {
-        var image = Image(parent, "button", anchor, position, new Vector2(width, 84f));
+        var image = Image(parent, "button", anchor, position, new Vector2(width, height));
         image.raycastTarget = true;
         image.name = text;
         var button = image.gameObject.AddComponent<Button>();
@@ -108,7 +144,7 @@ public class Ui
         button.targetGraphic = image;
         button.onClick.AddListener(Sfx.Click);
         button.onClick.AddListener(action);
-        var label = Label(image.rectTransform, text, 38, new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Ink, Condensed, TextAnchor.MiddleCenter, width);
+        var label = Fit(image.rectTransform, text, (int)(height * 0.45f), new Vector2(0.5f, 0.5f), new Vector2(0f, 1f), Ink, width - 60f, Condensed);
         image.gameObject.AddComponent<ButtonFeel>().label = label;
         return button;
     }

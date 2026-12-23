@@ -3,19 +3,18 @@ using UnityEngine;
 public static class Sfx
 {
     const int Rate = 44100;
-    static AudioSource source;
-    static AudioClip jump, land, bounce, hit, splash, check, beep, go, finish, click;
-    static float volume = 1f;
-
+    static AudioSource source, music;
+    static AudioClip jump, land, bounce, hit, splash, check, beep, go, finish, click, slide, rail, hook, boost, crumble, step, ring, caught;
     public static float Volume
     {
-        get => volume;
-        set
-        {
-            volume = Mathf.Clamp01(value);
-            AudioListener.volume = volume;
-            PlayerPrefs.SetFloat("Spinwake.Volume", volume);
-        }
+        get => PlayerPrefs.GetFloat("Spinwake.Volume", 0.8f);
+        set { PlayerPrefs.SetFloat("Spinwake.Volume", value); source.volume = value; }
+    }
+
+    public static float Music
+    {
+        get => PlayerPrefs.GetFloat("Spinwake.Music", 0.6f);
+        set { PlayerPrefs.SetFloat("Spinwake.Music", value); music.volume = value * 0.6f; }
     }
 
     static float Tone(float t, float f) => Mathf.Sin(t * Mathf.PI * 2f * f);
@@ -27,8 +26,10 @@ public static class Sfx
         Object.DontDestroyOnLoad(holder);
         source = holder.AddComponent<AudioSource>();
         source.playOnAwake = false;
-        volume = PlayerPrefs.GetFloat("Spinwake.Volume", 0.8f);
-        AudioListener.volume = volume;
+        source.volume = Volume;
+        music = holder.AddComponent<AudioSource>();
+        music.loop = true;
+        music.volume = Music * 0.6f;
         var rng = new System.Random(11);
         float Noise() => (float)rng.NextDouble() * 2f - 1f;
 
@@ -48,6 +49,14 @@ public static class Sfx
             float env = i == 3 ? Mathf.Exp(-(k - 0.5f) * 4f) : Mathf.Exp(-local * 3f);
             return (Tone(t, notes[i]) + 0.3f * Tone(t, notes[i] * 2f)) * env * 0.22f;
         });
+        slide = Make(0.45f, (t, k) => Noise() * Mathf.Sin(k * Mathf.PI) * (0.5f + 0.5f * Tone(t, 31f)) * 0.14f);
+        rail = Make(0.5f, (t, k) => (Tone(t, 1240f + 60f * Tone(t, 37f)) * 0.4f + Noise() * 0.5f) * Mathf.Exp(-k * 3f) * 0.16f);
+        hook = Make(0.22f, (t, k) => Tone(t, Mathf.Lerp(420f, 1500f, k)) * (1f - k) * 0.2f);
+        boost = Make(0.6f, (t, k) => (Tone(t, Mathf.Lerp(140f, 620f, k)) + Noise() * 0.4f) * (1f - k) * 0.24f);
+        crumble = Make(0.4f, (t, k) => Noise() * Mathf.Exp(-k * 5f) * (Tone(t, 23f) > 0f ? 1f : 0.3f) * 0.24f);
+        step = Make(0.07f, (t, k) => (Tone(t, 150f) * 0.6f + Noise() * 0.4f) * (1f - k) * (1f - k) * 0.09f);
+        ring = Make(0.8f, (t, k) => (Tone(t, 1046.5f) + Tone(t, k < 0.2f ? 1318.5f : 1568f) + 0.4f * Tone(t, 3136f)) * Mathf.Exp(-k * 5f) * 0.14f);
+        caught = Make(1.1f, (t, k) => (Tone(t, Mathf.Lerp(130f, 38f, k)) + Noise() * 0.35f) * Mathf.Exp(-k * 2.5f) * 0.4f);
         click = Make(0.05f, (t, k) => Tone(t, 1400f) * (1f - k) * 0.15f);
     }
 
@@ -78,4 +87,20 @@ public static class Sfx
     public static void Go() { Ensure(); Play(go); }
     public static void Finish() { Ensure(); Play(finish); }
     public static void Click() { Ensure(); Play(click); }
+    public static void Slide() { Ensure(); Play(slide, 0.08f); }
+    public static void Rail() { Ensure(); Play(rail, 0.05f); }
+    public static void Hook() { Ensure(); Play(hook, 0.05f); }
+    public static void Boost() { Ensure(); Play(boost); }
+    public static void Crumble() { Ensure(); Play(crumble, 0.1f); }
+    public static void Step() { Ensure(); Play(step, 0.2f); }
+    public static void Ring() { Ensure(); Play(ring); }
+    public static void Caught() { Ensure(); Play(caught); }
+
+    public static void Song(AudioClip clip)
+    {
+        Ensure();
+        if (music.clip == clip && music.isPlaying) return;
+        music.clip = clip;
+        music.Play();
+    }
 }

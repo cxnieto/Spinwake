@@ -2,6 +2,8 @@
 
 First-person parkour against the clock. Five worlds over the clouds, twenty courses, and a wall of black shards behind you at the end of each world.
 
+[**Download for Windows**](https://github.com/cxnieto/Spinwake/releases/latest): unzip it and open the game, there is nothing to install.
+
 ![Midnight](Docs/midnight.jpg)
 
 It started as POV Parkour, a Wipeout-style course from my first game dev class. The colors have kept the same meaning since version 2: red is the way, cyan moves you, black hurts and gold is a secret.

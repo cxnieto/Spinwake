@@ -106,7 +106,7 @@ public class Screens
         Small("QUIT", 6, game.Quit);
         ui.Lines(card, L.F("{0} of {1} courses done", Me.Done, Profile.Courses), 30, TopLeft, new Vector2(350f, -454f), Soft, new Vector2(264f, 60f), TextAnchor.MiddleLeft, ui.Condensed);
         ui.Lines(p, "WASD move    MOUSE look    SPACE jump    CTRL slide    E or CLICK hook    R back    T restart. A gamepad works too.", 26, LowLeft, new Vector2(122f, 40f), Ui.Ink, new Vector2(760f, 96f), TextAnchor.LowerLeft);
-        ui.Outline(ui.Label(p, "A game by Christian Xavier Nieto", 26, LowRight, new Vector2(-70f, 40f), Color.white, ui.Body, TextAnchor.LowerRight, 700f), Ui.Ink, 2f);
+        ui.Tag(p, "A game by Christian Xavier Nieto", LowRight, new Vector2(-70f, 40f));
         Purse(p);
         Focus(p, run);
     }

@@ -22,7 +22,9 @@ public class Screens
     Image[] rings;
     Image speedBar;
     GameObject chase;
-    float toastFor, deltaFor, tipFor, pop;
+    float toastFor, deltaFor, tipFor, pop, flash;
+    Image light;
+    Act? asking;
     int shown = -1, shownRings = -1, world = -1, level = 1, slot;
     bool sure;
 
@@ -34,22 +36,33 @@ public class Screens
         veil = ui.Group(ui.Root);
         ui.Image(veil, "white", Mid, Vector2.zero, new Vector2(4000f, 4000f), Ui.Paper);
         ui.Label(veil, "...", 90, Mid, Vector2.zero, Ui.Red, ui.Title);
+        light = ui.Image(ui.Root, "white", Mid, Vector2.zero, new Vector2(4000f, 4000f), Color.clear);
+        light.gameObject.SetActive(false);
     }
 
     static Profile Me => Save.Me;
     static Color Soft => new(Ui.Ink.r, Ui.Ink.g, Ui.Ink.b, 0.6f);
 
     public void Veil(bool on) { veil.gameObject.SetActive(on); veil.SetAsLastSibling(); }
+    /// Covers the jump back to the checkpoint.
+    public void Flash() { flash = 1f; light.gameObject.SetActive(true); light.transform.SetAsLastSibling(); }
     public void Photo(bool on) => ui.Root.GetComponent<Canvas>().enabled = !on;
 
     static void Drop(ref RectTransform r) { if (r) { r.gameObject.SetActive(false); Object.Destroy(r.gameObject); } r = null; }
 
-    RectTransform Open(Action back)
+    string shownTitle;
+
+    /// title tells a new page from the same one drawn again, which does not come in twice.
+    RectTransform Open(Action back, string title)
     {
         Drop(ref page);
         Drop(ref over);
         OnBack = back;
-        return page = ui.Group(ui.Root);
+        asking = null;
+        page = ui.Group(ui.Root);
+        page.gameObject.AddComponent<PageIn>().Fresh = title != shownTitle;
+        shownTitle = title;
+        return page;
     }
 
     static void Focus(RectTransform on, Component first) => on.gameObject.AddComponent<MenuFocus>().Look(first.gameObject);
@@ -65,7 +78,7 @@ public class Screens
     /// A page of the menu: title, what you have and the way back.
     RectTransform Sheet(string title, Action back)
     {
-        var p = Open(back);
+        var p = Open(back, title);
         Dim(p);
         var desk = Ui.Place(new GameObject("Sheet", typeof(RectTransform)), p, Mid, Vector2.zero, new Vector2(1920f, 1080f));
         ui.Outline(Put(desk, title, 96, 84f, 40f, Ui.Paper, ui.Title, 1100f), Ui.Ink, 2f);
@@ -89,7 +102,7 @@ public class Screens
     public void Title()
     {
         Drop(ref hud);
-        var p = Open(null);
+        var p = Open(null, "");
         sure = false;
         ui.Image(p, "slab", TopLeft, Vector2.zero, new Vector2(1200f, 1080f)).raycastTarget = false;
         ui.Image(p, "logo", TopLeft, new Vector2(110f, -80f), new Vector2(860f, 144f));
@@ -105,7 +118,8 @@ public class Screens
         Small("OPTIONS", 5, () => Options(0));
         Small("QUIT", 6, game.Quit);
         ui.Lines(card, L.F("{0} of {1} courses done", Me.Done, Profile.Courses), 30, TopLeft, new Vector2(350f, -454f), Soft, new Vector2(264f, 60f), TextAnchor.MiddleLeft, ui.Condensed);
-        ui.Lines(p, "WASD move    MOUSE look    SPACE jump    CTRL slide    E or CLICK hook    R back    T restart. A gamepad works too.", 26, LowLeft, new Vector2(122f, 40f), Ui.Ink, new Vector2(760f, 96f), TextAnchor.LowerLeft);
+        ui.Lines(p, L.F("{0} move    MOUSE look    {1} jump    {2} slide    {3} or CLICK hook    {4} back    {5} restart. A gamepad works too.",
+            Controls.Name(Act.Forward) + Controls.Name(Act.Left) + Controls.Name(Act.Back) + Controls.Name(Act.Right), Controls.Name(Act.Jump), Controls.Name(Act.Slide), Controls.Name(Act.Hook), Controls.Name(Act.Return), Controls.Name(Act.Restart)), 26, LowLeft, new Vector2(122f, 40f), Ui.Ink, new Vector2(760f, 96f), TextAnchor.LowerLeft);
         ui.Tag(p, "A game by Christian Xavier Nieto", LowRight, new Vector2(-70f, 40f));
         Purse(p);
         Focus(p, run);
@@ -352,17 +366,20 @@ public class Screens
     static readonly float[] looks = { 0.04f, 0.055f, 0.07f, 0.09f, 0.11f, 0.14f, 0.18f, 0.23f }, views = { 65f, 75f, 85f, 95f, 105f };
     static float After(float[] from, float now) { int i = 0; for (int k = 1; k < from.Length; k++) if (Mathf.Abs(from[k] - now) < Mathf.Abs(from[i] - now)) i = k; return from[(i + 1) % from.Length]; }
 
+    /// Also opened from the pause, where the run waits behind.
     void Options(int keep)
     {
-        var desk = Sheet("OPTIONS", Title);
+        bool stopped = over;
+        asking = null;
+        var desk = stopped ? Over("OPTIONS", Pause) : Sheet("OPTIONS", Title);
         Button first = null;
         int n = 0;
         void Row(string text, string value, Action go)
         {
             int k = n++;
-            var t = ui.Tile(desk, Top, new Vector2(0f, -180f - k * 76f), new Vector2(1100f, 68f), false, () => { if (k != 9) sure = false; go(); Options(k); });
-            Put(t.transform, text, 36, 34f, 11f, Ui.Ink, ui.Condensed, 640f);
-            Put(t.transform, value, 36, 680f, 11f, Ui.Red, ui.Condensed, 386f, TextAnchor.MiddleRight);
+            var t = ui.Tile(desk, TopLeft, new Vector2(80f + k / 7 * 890f, -200f - k % 7 * 92f), new Vector2(870f, 80f), false, () => { if (text != "Erase progress") sure = false; go(); if (text != "Keys") Options(k); });
+            Put(t.transform, text, 36, 34f, 17f, Ui.Ink, ui.Condensed, 520f);
+            Put(t.transform, value, 36, 560f, 17f, Ui.Red, ui.Condensed, 276f, TextAnchor.MiddleRight);
             if (k == keep) first = t;
         }
         static float Turn(float v) => v >= 0.99f ? 0f : Mathf.Round(v * 5f + 1f) / 5f;
@@ -371,13 +388,71 @@ public class Screens
         Row("Sound", $"{Mathf.RoundToInt(Sfx.Volume * 100f)}%", () => Sfx.Volume = Turn(Sfx.Volume));
         Row("Look speed", (Array.FindIndex(looks, x => Mathf.Abs(x - Save.Look) < 0.004f) + 1).ToString(), () => Save.Look = After(looks, Save.Look));
         Row("Turn the camera up and down backwards", On(Save.Invert), () => Save.Invert = !Save.Invert);
+        Row("Keys", ">", () => KeysPage(0));
+        Row("Gamepad rumble", On(Save.Rumble), () => { Save.Rumble = !Save.Rumble; Controls.Rumble(0.4f, 0.4f, 0.2f); });
+        Row("Ghost", Save.Ghost switch { 0 => "Off", 1 => "Your best", 2 => "Gold", _ => "Wake" }, () => Save.Ghost = (Save.Ghost + 1) % 4);
         Row("Field of view", Mathf.RoundToInt(Save.View) + "°", () => Save.View = After(views, Save.View));
         Row("Camera tilt and bob", On(Save.Sway), () => Save.Sway = !Save.Sway);
-        Row("Ghost", Save.Ghost switch { 0 => "Off", 1 => "Your best", 2 => "Gold", _ => "Wake" }, () => Save.Ghost = (Save.Ghost + 1) % 4);
-        Row("Language", L.Spanish ? "Español" : "English", () => L.Spanish = !L.Spanish);
+        Row("Speed lines", On(Save.Rush), () => Save.Rush = !Save.Rush);
         Row("Full screen", On(Screen.fullScreen), () => Screen.fullScreen = !Screen.fullScreen);
-        Row("Erase progress", sure ? "Sure?" : " ", () => { if (sure) { Save.Clear(); sure = false; } else sure = true; });
-        Focus(page, first);
+        Row("Match the screen's rhythm (VSync)", On(Save.Sync), () => Save.Sync = !Save.Sync);
+        Row("Language", L.Spanish ? "Español" : "English", () => L.Spanish = !L.Spanish);
+        if (!stopped) Row("Erase progress", sure ? "Sure?" : " ", () => { if (sure) { Save.Clear(); sure = false; } else sure = true; });
+        Focus(stopped ? over : page, first);
+    }
+
+    static readonly string[] acts = { "Forward", "Left", "Backward", "Right", "Jump", "Slide", "Hook", "Walk", "Back to the checkpoint", "Start again" };
+
+    void KeysPage(int keep)
+    {
+        bool stopped = over;
+        var desk = stopped ? Over("KEYS", () => Options(4)) : Sheet("KEYS", () => Options(4));
+        Button first = null;
+        for (int i = 0; i < acts.Length; i++)
+        {
+            int k = i;
+            var act = (Act)k;
+            var t = ui.Tile(desk, TopLeft, new Vector2(80f + k / 5 * 890f, -200f - k % 5 * 92f), new Vector2(870f, 80f), asking == act, () => { if (Time.unscaledTime < keyAt + 0.2f) return; asking = act; KeysPage(k); });
+            Put(t.transform, acts[k], 36, 34f, 17f, Ui.Ink, ui.Condensed, 480f);
+            Put(t.transform, asking == act ? "Press a key" : Controls.Name(act), 36, 520f, 17f, Ui.Red, ui.Condensed, 316f, TextAnchor.MiddleRight);
+            if (k == keep) first = t;
+        }
+        ui.Lines(desk, "The arrows, the mouse and a gamepad always work as well.", 30, TopLeft, new Vector2(84f, -690f), Ui.Paper, new Vector2(1000f, 44f));
+        ui.MakeButton(desk, "AS THEY WERE", LowLeft, new Vector2(384f, 40f), () => { asking = null; Controls.Usual(); KeysPage(0); }, 360f, 70f);
+        Focus(stopped ? over : page, first);
+        chosenKey = keep;
+        waited = 0;
+    }
+
+    int chosenKey, waited;
+    float keyAt = -1f;
+
+    void Listen()
+    {
+        // the press that chose the row is still going on in the first frames
+        if (asking == null || ++waited < 3) return;
+        var k = Controls.Pressed();
+        if (k == UnityEngine.InputSystem.Key.None) return;
+        Controls.Set(asking.Value, k);
+        keyAt = Time.unscaledTime; // Space and Enter also press the row
+        asking = null;
+        KeysPage(chosenKey);
+    }
+
+    /// A page over a run that is stopped.
+    RectTransform Over(string title, Action back)
+    {
+        bool same = over && over.name == title;
+        Drop(ref over);
+        over = ui.Group(ui.Root);
+        over.name = title;
+        OnBack = back;
+        Dim(over);
+        over.gameObject.AddComponent<PageIn>().Fresh = !same;
+        var desk = Ui.Place(new GameObject("Sheet", typeof(RectTransform)), over, Mid, Vector2.zero, new Vector2(1920f, 1080f));
+        ui.Outline(Put(desk, title, 96, 84f, 40f, Ui.Paper, ui.Title, 1100f), Ui.Ink, 2f);
+        ui.MakeButton(desk, "BACK", LowLeft, new Vector2(80f, 40f), () => back(), 280f, 70f);
+        return desk;
     }
 
     // ---- during the run -----------------------------------------------------------------------------
@@ -427,7 +502,7 @@ public class Screens
 
         toast = ui.Outline(ui.Label(hud, "", 64, Mid, new Vector2(0f, 220f), Ui.Gold, ui.Title), Ui.Ink, 3f);
         count = ui.Outline(ui.Label(hud, "", 260, Mid, new Vector2(0f, 40f), Ui.Paper, ui.Title), Ui.Ink, 6f);
-        string say = game.Card && game.Mode is Mode.Trial && Me.best[game.Index] <= 0f ? game.Card.tip : "";
+        string say = game.Card && game.Mode is Mode.Trial && Me.best[game.Index] <= 0f ? Controls.Told(L.T(game.Card.tip)) : "";
         tip = ui.Lines(hud, say, 38, Low, new Vector2(0f, 150f), Ui.Paper, new Vector2(1200f, 110f), TextAnchor.MiddleCenter, ui.Condensed);
         ui.Outline(tip, Ui.Ink, 3f);
         tipFor = 9f;
@@ -481,6 +556,13 @@ public class Screens
 
     public void Tick(float dt)
     {
+        Listen();
+        if (flash > 0f)
+        {
+            flash = Mathf.MoveTowards(flash, 0f, dt * 3.5f);
+            light.color = new Color(Ui.Paper.r, Ui.Paper.g, Ui.Paper.b, flash * flash * 0.9f);
+            if (flash <= 0f) light.gameObject.SetActive(false);
+        }
         if (!hud) return;
         pop = Mathf.MoveTowards(pop, 0f, dt * 3f);
         count.rectTransform.localScale = Vector3.one * (1f + pop * 0.3f);
@@ -494,23 +576,27 @@ public class Screens
     {
         Drop(ref over);
         over = ui.Group(ui.Root);
+        over.gameObject.AddComponent<PageIn>().Fresh = true;
+        OnBack = game.Resume;
+        asking = null;
         Dim(over);
-        var card = ui.Image(over, "card", Mid, Vector2.zero, new Vector2(560f, 580f)).rectTransform;
+        var card = ui.Image(over, "card", Mid, Vector2.zero, new Vector2(560f, 684f)).rectTransform;
         ui.Fit(card, "PAUSED", 96, Top, new Vector2(0f, -36f), Ui.Ink, 500f, ui.Title);
         var resume = ui.MakeButton(card, "RESUME", Top, new Vector2(0f, -196f), game.Resume, 460f);
         ui.MakeButton(card, "RESTART", Top, new Vector2(0f, -300f), game.Again, 460f);
-        ui.MakeButton(card, "MENU", Top, new Vector2(0f, -404f), game.Menu, 460f);
+        ui.MakeButton(card, "OPTIONS", Top, new Vector2(0f, -404f), () => Options(0), 460f);
+        ui.MakeButton(card, "MENU", Top, new Vector2(0f, -508f), game.Menu, 460f);
         Focus(over, resume);
     }
 
-    public void Close() => Drop(ref over);
+    public void Close() { Drop(ref over); OnBack = null; }
 
     // ---- results ------------------------------------------------------------------------------------
 
     public void Results(Result r)
     {
         Drop(ref hud);
-        var p = Open(game.Menu);
+        var p = Open(game.Menu, "RESULTS");
         Dim(p);
         bool cup = game.Mode == Mode.Cup;
         var card = ui.Image(p, "card", Mid, new Vector2(-240f, 0f), new Vector2(980f, 980f)).rectTransform;
@@ -619,6 +705,7 @@ public class Screens
             case "build": Build(); break;
             case "trophies": Trophies(); break;
             case "options": Options(0); break;
+            case "keys": KeysPage(0); break;
             default: if (int.TryParse(name, out int w)) { world = w; Worlds(); } break;
         }
     }

@@ -12,7 +12,7 @@ public enum Mode { Trial, Cup, Daily, NoFalls, Built }
 /// Runs a course from the countdown to the clock.
 public class Game : MonoBehaviour
 {
-    enum State { Loading, Menu, Countdown, Running, Paused, Results }
+    enum State { Loading, Menu, Countdown, Running, Paused, Finishing, Results }
 
     [SerializeField] Catalog catalog;
     [SerializeField] Runner runner;
@@ -27,7 +27,7 @@ public class Game : MonoBehaviour
     Tape tape;
     readonly List<float> splits = new();
     float clock, along, countdown;
-    int falls, beeps;
+    int falls, beeps, day;
     bool moving;
 
     public Catalog Catalog => catalog;
@@ -51,6 +51,8 @@ public class Game : MonoBehaviour
     {
         Time.timeScale = 1f;
         Sfx.Init();
+        Sfx.Hush(false);
+        Save.Sync = Save.Sync;
         Feats.Par = catalog.Pars();
         Feats.AllRings = catalog.Rings();
         if (!FindAnyObjectByType<EventSystem>()) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -85,6 +87,9 @@ public class Game : MonoBehaviour
     {
         StopAllCoroutines();
         Time.timeScale = 1f;
+        Sfx.Hush(false);
+        Sfx.Keep(false, false, 0f);
+        Controls.Still();
         state = State.Menu;
         ui.Veil(false);
         Cup = null;
@@ -123,6 +128,7 @@ public class Game : MonoBehaviour
     public void StartCup(int w, int level)
     {
         Mode = Mode.Cup;
+        day = Today;
         Cup = new Cup(w, level);
         Go(w * Profile.PerWorld, null);
     }
@@ -137,7 +143,8 @@ public class Game : MonoBehaviour
         Go(0, null);
     }
 
-    public void Daily() { Mode = Mode.Daily; Go(Today % Profile.Worlds * Profile.PerWorld, Wake.Core.Today.Line(Today)); }
+    /// The day is the one it started on, also when midnight goes by before the finish.
+    public void Daily() { Mode = Mode.Daily; day = Today; Go(day % Profile.Worlds * Profile.PerWorld, Wake.Core.Today.Line(day)); }
     public void Try(string line, int w) { Mode = Mode.Built; Go(w * Profile.PerWorld, line); }
 
     public void Again()
@@ -178,9 +185,11 @@ public class Game : MonoBehaviour
     void Begin()
     {
         Time.timeScale = 1f;
+        Sfx.Hush(false);
         orbit.gameObject.SetActive(false);
         runner.gameObject.SetActive(true);
         runner.Enter(track);
+        runner.Air = world.Card.fog.grayscale > 0.5f ? Ui.Ink : Color.white;
         runner.Free = false;
         runner.Place(0, 0f, 0);
         tape = new Tape();
@@ -218,20 +227,25 @@ public class Game : MonoBehaviour
         else ghosts[0].Play(new Tape(Card.ghost.bytes), Save.Ghost == 2 ? 1.35f : 1.12f, colors[Save.Ghost == 2 ? 2 : 0], L.T(Save.Ghost == 2 ? "Gold" : "Wake"));
     }
 
-    uint Seed => (uint)(Today + Cup.world * 13 + Cup.level * 131);
+    uint Seed => (uint)(day + Cup.world * 13 + Cup.level * 131);
 
     void Update()
     {
         float dt = Time.deltaTime;
         ui.Tick(Time.unscaledDeltaTime);
+        Controls.Rest(Time.unscaledDeltaTime);
         switch (state)
         {
             case State.Menu:
                 track.Show(default, Time.time);
                 if (Controls.Leave) ui.OnBack?.Invoke();
                 break;
-            case State.Results: if (Controls.Leave) ui.OnBack?.Invoke(); break;
-            case State.Paused: if (Controls.Pause) Resume(); break;
+            case State.Finishing: runner.Advance(dt); break;
+            case State.Results:
+                if (Controls.Leave) ui.OnBack?.Invoke();
+                else if (Controls.Again && Mode is Mode.Trial or Mode.Daily or Mode.Built) Begin();
+                break;
+            case State.Paused: if (Controls.Pause) ui.OnBack?.Invoke(); break;
             case State.Countdown:
                 countdown -= dt;
                 int n = Mathf.CeilToInt(countdown);
@@ -298,11 +312,13 @@ public class Game : MonoBehaviour
         Save.Me.falls++;
         Fx.Splash(b.pos.U());
         Sfx.Splash();
+        Controls.Rumble(0.5f, 0.2f, 0.2f);
         if (Mode == Mode.NoFalls) { Finish(false); return false; }
         runner.Place(b.check, b.time, b.rings);
         along = track.Course.Along(runner.Body.pos, 0f, 1e6f);
         if (Chased) wake.Yield(clock, Card.chase, along);
         Fx.Puff(runner.Body.pos.U(), 16);
+        ui.Flash();
         return true;
     }
 
@@ -310,6 +326,8 @@ public class Game : MonoBehaviour
     {
         Time.timeScale = 0f;
         state = State.Paused;
+        Controls.Still();
+        Sfx.Hush(true);
         Pointer(true);
         ui.Pause();
     }
@@ -318,6 +336,7 @@ public class Game : MonoBehaviour
     {
         Time.timeScale = 1f;
         state = moving ? State.Running : State.Countdown;
+        Sfx.Hush(false);
         Pointer(false);
         ui.Close();
     }
@@ -327,7 +346,7 @@ public class Game : MonoBehaviour
     void Finish(bool made)
     {
         var me = Save.Me;
-        state = State.Results;
+        state = State.Finishing;
         runner.Free = false;
         runner.Advance(0f);
         me.runs++;
@@ -337,7 +356,9 @@ public class Game : MonoBehaviour
             Split();
             me.finishes++;
             if (falls == 0) me.clean++;
-            Fx.Confetti(track.End + Vector3.up * 0.2f);
+            // to both sides of the way out, never in the face of whoever arrives
+            var on = Quaternion.Euler(0f, runner.Yaw, 0f);
+            foreach (float side in new[] { -3.5f, 3.5f }) Fx.Confetti(runner.Body.pos.U() + on * new Vector3(side, 0.2f, 7f));
             Sfx.Finish();
         }
         switch (Mode)
@@ -358,7 +379,7 @@ public class Game : MonoBehaviour
                 break;
             case Mode.Daily:
                 if (!made) break;
-                if (me.dailyDay != Today) { me.dailyDay = Today; me.dailyBest = 0f; me.dailies++; }
+                if (me.dailyDay != day) { me.dailyDay = day; me.dailyBest = 0f; me.dailies++; }
                 r.before = me.dailyBest;
                 r.record = me.dailyBest <= 0f || clock < me.dailyBest;
                 if (r.record) me.dailyBest = clock;
@@ -375,8 +396,18 @@ public class Game : MonoBehaviour
         r.feats = Feats.Check(me).ToArray();
         Save.Write();
         if (Mode == Mode.NoFalls && made && Index + 1 < Profile.Courses && r.feats.Length == 0) { StartCoroutine(Onward()); return; }
-        Pointer(true);
-        ui.Results(r);
+        StartCoroutine(Close());
+
+        // the last step hangs in the air for a moment before the numbers come
+        IEnumerator Close()
+        {
+            Time.timeScale = made ? 0.3f : 0.5f;
+            yield return new WaitForSecondsRealtime(0.55f);
+            Time.timeScale = 1f;
+            state = State.Results;
+            Pointer(true);
+            ui.Results(r);
+        }
 
         IEnumerator Onward()
         {
@@ -391,6 +422,7 @@ public class Game : MonoBehaviour
     public void Quit()
     {
         Save.Write();
+        Controls.Still();
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

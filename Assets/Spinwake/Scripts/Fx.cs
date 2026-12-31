@@ -2,7 +2,8 @@ using UnityEngine;
 
 public static class Fx
 {
-    static ParticleSystem puff, splash, confetti;
+    static ParticleSystem puff, splash, confetti, sparks, rush;
+    static float rushed;
 
     static ParticleSystem Make(string name, Color a, Color b, float size, float speed, float life, float gravity, bool cubes)
     {
@@ -46,12 +47,24 @@ public static class Fx
         puff = Make("FX Puff", new Color(0.72f, 0.75f, 0.82f, 0.8f), new Color(0.85f, 0.87f, 0.92f, 0.5f), 0.45f, 2.2f, 0.5f, -0.05f, false);
         splash = Make("FX Splash", new Color(1f, 1f, 1f, 0.9f), new Color(0.82f, 0.86f, 0.93f, 0.8f), 0.9f, 7f, 1.4f, 0.3f, false);
         confetti = Make("FX Confetti", new Color(1f, 0.231f, 0.188f), new Color(0.07f, 0.76f, 0.91f), 0.22f, 12f, 3f, 0.6f, true);
+        sparks = Make("FX Sparks", new Color(1f, 0.9f, 0.55f), new Color(1f, 0.55f, 0.1f), 0.09f, 5f, 0.35f, 1.4f, true);
+        Stretch(sparks, 0.06f, 1.5f);
+        rush = Make("FX Rush", Color.white, Color.white, 0.05f, 0f, 0.35f, 0f, false);
+        Stretch(rush, 0.09f, 1f);
         var main = confetti.main;
         main.startColor = new ParticleSystem.MinMaxGradient(Palette()) { mode = ParticleSystemGradientMode.RandomColor };
         var shape = confetti.shape;
         shape.shapeType = ParticleSystemShapeType.Cone;
         shape.angle = 30f;
         shape.rotation = new Vector3(-90f, 0f, 0f);
+    }
+
+    /// Draws each speck as a line along the way it flies.
+    static void Stretch(ParticleSystem ps, float bySpeed, float length)
+    {
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        (r.velocityScale, r.lengthScale) = (bySpeed, length);
     }
 
     static Gradient Palette()
@@ -82,6 +95,27 @@ public static class Fx
     {
         Ensure();
         Emit(splash, at, 60);
+    }
+
+    public static void Sparks(Vector3 at, Vector3 way, int count)
+    {
+        Ensure();
+        sparks.transform.position = at;
+        for (int i = 0; i < count; i++) sparks.Emit(new ParticleSystem.EmitParams { velocity = way * Random.Range(0.1f, 0.5f) + Random.insideUnitSphere * 2.5f + Vector3.up * 2f }, 1);
+    }
+
+    /// Lines of air past the eyes, more of them the faster it goes. how is from 0 to 1.
+    public static void Rush(Transform eye, Vector3 way, float how, Color color)
+    {
+        Ensure();
+        if (how <= 0f) { rushed = 0f; return; }
+        color.a = 0.18f + 0.32f * how;
+        for (rushed += how * 110f * Time.deltaTime; rushed >= 1f; rushed--)
+        {
+            // never in the middle, where somebody is looking for the next step
+            var side = Quaternion.LookRotation(way) * Quaternion.Euler(0f, 0f, Random.value * 360f) * Vector3.up;
+            rush.Emit(new ParticleSystem.EmitParams { position = eye.position + way * Random.Range(5f, 11f) + side * Random.Range(2.2f, 5f), velocity = way * -22f, startColor = color }, 1);
+        }
     }
 
     public static void Confetti(Vector3 at)

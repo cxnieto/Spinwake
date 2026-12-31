@@ -25,6 +25,9 @@ public static class Save
     public static bool Invert { get => PlayerPrefs.GetInt("Spinwake.Invert", 0) == 1; set => PlayerPrefs.SetInt("Spinwake.Invert", value ? 1 : 0); }
     public static float View { get => PlayerPrefs.GetFloat("Spinwake.View", 75f); set => PlayerPrefs.SetFloat("Spinwake.View", value); }
     public static bool Sway { get => PlayerPrefs.GetInt("Spinwake.Sway", 1) == 1; set => PlayerPrefs.SetInt("Spinwake.Sway", value ? 1 : 0); }
+    public static bool Rumble { get => PlayerPrefs.GetInt("Spinwake.Rumble", 1) == 1; set => PlayerPrefs.SetInt("Spinwake.Rumble", value ? 1 : 0); }
+    public static bool Rush { get => PlayerPrefs.GetInt("Spinwake.Rush", 1) == 1; set => PlayerPrefs.SetInt("Spinwake.Rush", value ? 1 : 0); }
+    public static bool Sync { get => PlayerPrefs.GetInt("Spinwake.Sync", 1) == 1; set { PlayerPrefs.SetInt("Spinwake.Sync", value ? 1 : 0); QualitySettings.vSyncCount = value ? 1 : 0; } }
     /// 0 none, 1 your best, 2 gold, 3 par.
     public static int Ghost { get => PlayerPrefs.GetInt("Spinwake.Ghost", 1); set => PlayerPrefs.SetInt("Spinwake.Ghost", value); }
 

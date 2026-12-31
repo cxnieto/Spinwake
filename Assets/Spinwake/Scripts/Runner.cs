@@ -11,7 +11,7 @@ public class Runner : MonoBehaviour
     Track track;
     Wake.Core.Physics rules;
     Body body, before;
-    float left, yaw, pitch, height = 1.6f, tilt, bob, kick, steps;
+    float left, yaw, pitch, height = 1.6f, tilt, bob, kick, steps, impact, trail;
     bool jump;
 
     public ref Body Body => ref body;
@@ -21,6 +21,8 @@ public class Runner : MonoBehaviour
     public Happened News { get; private set; }
     public bool Free { get; set; }
     public int Aim { get; private set; } = -1;
+    /// The colour of the air going past, one that can be seen against the sky of the place.
+    public Color Air { get; set; }
     public Vector3 AimAt => rules[Aim].pos.U();
 #if UNITY_EDITOR
     /// The bot of the tests at the wheel.
@@ -70,7 +72,9 @@ public class Runner : MonoBehaviour
             if (Auto != null) { keys = Auto(body); if (keys.move.Length > 0.1f) yaw = Mathf.LerpAngle(yaw, keys.yaw, 0.08f); }
 #endif
             jump = false;
-            News |= rules.Tick(ref body, keys);
+            var now = rules.Tick(ref body, keys);
+            if (now.HasFlag(Happened.Land)) impact = -before.vel.y;
+            News |= now;
         }
         Aim = body.Hooked ? body.hook : Free ? rules.BestHook(body, yaw) : -1;
         Sounds();
@@ -81,19 +85,32 @@ public class Runner : MonoBehaviour
         var at = body.pos.U();
         var me = Save.Me;
         if (News.HasFlag(Happened.Jump)) { Sfx.Jump(); me.jumps++; }
-        if (News.HasFlag(Happened.Land)) { Sfx.Land(); Fx.Puff(at, 10); kick = 0.14f; }
-        if (News.HasFlag(Happened.Bounce)) { Sfx.Bounce(); Fx.Puff(at, 14); me.bounces++; }
-        if (News.HasFlag(Happened.Hit)) { Sfx.Hit(); kick = 0.3f; me.hits++; }
+        if (News.HasFlag(Happened.Land)) 
+        {
+            float hard = Mathf.InverseLerp(5f, 24f, impact);
+            Sfx.Land();
+            Fx.Puff(at, 6 + (int)(hard * 18f));
+            kick = Mathf.Lerp(0.1f, 0.42f, hard);
+            if (hard > 0.3f) Controls.Rumble(hard * 0.6f, 0f, 0.12f);
+        }
+        if (News.HasFlag(Happened.Bounce)) { Sfx.Bounce(); Fx.Puff(at, 14); Controls.Rumble(0.2f, 0.4f, 0.15f); me.bounces++; }
+        if (News.HasFlag(Happened.Hit)) { Sfx.Hit(); kick = 0.3f; Controls.Rumble(0.9f, 0.6f, 0.25f); me.hits++; }
         if (News.HasFlag(Happened.Wall)) { Sfx.Land(); me.walls++; }
         if (News.HasFlag(Happened.Slide)) { Sfx.Slide(); me.slides++; }
-        if (News.HasFlag(Happened.Rail)) { Sfx.Rail(); me.rails++; }
+        if (News.HasFlag(Happened.Rail)) { Sfx.Rail(); Fx.Sparks(at, body.vel.U(), 14); Controls.Rumble(0.1f, 0.5f, 0.12f); me.rails++; }
         if (News.HasFlag(Happened.Hook)) { Sfx.Hook(); me.hooks++; }
-        if (News.HasFlag(Happened.Boost)) Sfx.Boost();
+        if (News.HasFlag(Happened.Boost)) { Sfx.Boost(); Controls.Rumble(0.3f, 0.6f, 0.2f); }
         if (News.HasFlag(Happened.Crumble)) { Sfx.Crumble(); Fx.Puff(at, 6); }
         float v = Speed;
         wind.volume = Mathf.Lerp(wind.volume, Free ? Mathf.Clamp01((v - 6f) / 12f) * 0.35f * Sfx.Volume : 0f, Time.deltaTime * 5f);
         wind.pitch = 0.8f + v * 0.03f;
-        if (body.grounded && !body.sliding && v > 2f && (steps += v * Time.deltaTime) > 2.4f) { steps = 0f; Sfx.Step(); }
+        Sfx.Keep(Free && body.OnRail, Free && body.sliding && body.grounded, v);
+        if ((body.OnRail || body.sliding && body.grounded) && (trail += v * Time.deltaTime) > 0.5f)
+        {
+            trail = 0f;
+            if (body.OnRail) Fx.Sparks(at, body.vel.U(), 3); else Fx.Puff(at, 1);
+        }
+        if ((body.grounded && !body.sliding || body.OnWall) && v > 2f && (steps += v * Time.deltaTime) > 2.4f) { steps = 0f; Sfx.Step(); }
     }
 
     void LateUpdate()
@@ -120,6 +137,8 @@ public class Runner : MonoBehaviour
         eye.transform.SetPositionAndRotation(at + Vector3.up * up, Quaternion.Euler(pitch, yaw, tilt));
         float view = Save.View;
         eye.fieldOfView = Mathf.Lerp(eye.fieldOfView, view + (sway ? Mathf.Clamp((v - 9f) / 9f, 0f, 1f) * 14f : 0f), 1f - Mathf.Exp(-dt * 6f));
+        var way = body.vel.U();
+        Fx.Rush(eye.transform, way.normalized, Free && Save.Rush ? Mathf.InverseLerp(10.5f, 19f, way.magnitude) : 0f, Air);
         rope.enabled = body.Hooked;
         if (!body.Hooked) return;
         rope.SetPosition(0, eye.transform.TransformPoint(new Vector3(0.35f, -0.35f, 0.7f)));

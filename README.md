@@ -36,6 +36,8 @@ It started as POV Parkour, a Wipeout-style course from my first game dev class. 
 | Restart | T | Select |
 | Pause | Esc | Start |
 
+Every key can be changed in Options.
+
 ## How it is made
 
 Unity 6000.3.15f1 (URP). Open `Assets/Spinwake/Scenes/Game.unity` and press Play.

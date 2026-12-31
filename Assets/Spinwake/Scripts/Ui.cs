@@ -163,7 +163,7 @@ public class ButtonFeel : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
 
     void Update()
     {
-        bool lit = hover || selected;
+        bool lit = selected || hover && !EventSystem.current;
         if (label) label.color = lit ? Ui.Paper : Ui.Ink;
         float target = lit ? 1.04f : 1f;
         transform.localScale = Vector3.one * Mathf.Lerp(transform.localScale.x, target, Time.unscaledDeltaTime * 14f);
@@ -171,6 +171,7 @@ public class ButtonFeel : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoin
 
     public void OnSelect(BaseEventData e) => selected = true;
     public void OnDeselect(BaseEventData e) => selected = false;
-    public void OnPointerEnter(PointerEventData e) => hover = true;
+    /// The mouse moves the same selection the keys do, so there is never more than one button lit.
+    public void OnPointerEnter(PointerEventData e) { hover = true; if (EventSystem.current) EventSystem.current.SetSelectedGameObject(gameObject); }
     public void OnPointerExit(PointerEventData e) => hover = false;
 }

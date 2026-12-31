@@ -3,18 +3,21 @@ using UnityEngine;
 public static class Sfx
 {
     const int Rate = 44100;
-    static AudioSource source, music;
-    static AudioClip jump, land, bounce, hit, splash, check, beep, go, finish, click, slide, rail, hook, boost, crumble, step, ring, caught;
+    static AudioSource source, music, loop;
+    static readonly AudioSource[] voices = new AudioSource[8];
+    static int voice;
+    static float quiet = 1f, loopUp;
+    static AudioClip jump, land, bounce, hit, splash, check, beep, go, finish, click, slide, rail, hook, boost, crumble, step, ring, caught, grind, scrape;
     public static float Volume
     {
         get => PlayerPrefs.GetFloat("Spinwake.Volume", 0.8f);
-        set { PlayerPrefs.SetFloat("Spinwake.Volume", value); source.volume = value; }
+        set { PlayerPrefs.SetFloat("Spinwake.Volume", value); foreach (var v in voices) v.volume = value; }
     }
 
     public static float Music
     {
         get => PlayerPrefs.GetFloat("Spinwake.Music", 0.6f);
-        set { PlayerPrefs.SetFloat("Spinwake.Music", value); music.volume = value * 0.6f; }
+        set { PlayerPrefs.SetFloat("Spinwake.Music", value); music.volume = value * 0.6f * quiet; }
     }
 
     static float Tone(float t, float f) => Mathf.Sin(t * Mathf.PI * 2f * f);
@@ -24,9 +27,17 @@ public static class Sfx
         if (source) return;
         var holder = new GameObject("Sfx");
         Object.DontDestroyOnLoad(holder);
-        source = holder.AddComponent<AudioSource>();
-        source.playOnAwake = false;
-        source.volume = Volume;
+        for (int i = 0; i < voices.Length; i++)
+        {
+            voices[i] = holder.AddComponent<AudioSource>();
+            voices[i].playOnAwake = false;
+            voices[i].volume = Volume;
+        }
+        source = voices[0];
+        loop = holder.AddComponent<AudioSource>();
+        loop.loop = true;
+        loop.playOnAwake = false;
+        loop.volume = 0f;
         music = holder.AddComponent<AudioSource>();
         music.loop = true;
         music.volume = Music * 0.6f;
@@ -57,6 +68,10 @@ public static class Sfx
         step = Make(0.07f, (t, k) => (Tone(t, 150f) * 0.6f + Noise() * 0.4f) * (1f - k) * (1f - k) * 0.09f);
         ring = Make(0.8f, (t, k) => (Tone(t, 1046.5f) + Tone(t, k < 0.2f ? 1318.5f : 1568f) + 0.4f * Tone(t, 3136f)) * Mathf.Exp(-k * 5f) * 0.14f);
         caught = Make(1.1f, (t, k) => (Tone(t, Mathf.Lerp(130f, 38f, k)) + Noise() * 0.35f) * Mathf.Exp(-k * 2.5f) * 0.4f);
+        // whole numbers of turns in one second, so the end meets the start
+        float soft = 0f;
+        grind = Make(1f, (t, k) => ((soft += (Noise() - soft) * 0.35f) * 0.7f + Tone(t, 880f) * (0.5f + 0.5f * Tone(t, 26f)) * 0.16f + Tone(t, 1320f) * 0.06f) * 0.3f);
+        scrape = Make(1f, (t, k) => (soft += (Noise() - soft) * 0.12f) * (0.75f + 0.25f * Tone(t, 9f)) * 0.6f);
         click = Make(0.05f, (t, k) => Tone(t, 1400f) * (1f - k) * 0.15f);
     }
 
@@ -72,6 +87,8 @@ public static class Sfx
 
     static void Play(AudioClip clip, float jitter = 0f)
     {
+        // a voice each, because changing the pitch of a source bends what it is still playing
+        source = voices[voice = (voice + 1) % voices.Length];
         source.pitch = 1f + Random.Range(-jitter, jitter);
         source.PlayOneShot(clip);
     }
@@ -95,6 +112,25 @@ public static class Sfx
     public static void Step() { Ensure(); Play(step, 0.2f); }
     public static void Ring() { Ensure(); Play(ring); }
     public static void Caught() { Ensure(); Play(caught); }
+
+    /// What keeps sounding while somebody grinds or slides. The faster, the higher.
+    public static void Keep(bool rail, bool slide, float speed)
+    {
+        var clip = rail ? grind : slide ? scrape : null;
+        if (clip && loop.clip != clip) { loop.clip = clip; loop.Play(); }
+        loopUp = Mathf.MoveTowards(loopUp, clip ? 1f : 0f, Time.deltaTime * 9f);
+        loop.volume = loopUp * Volume * 0.5f;
+        if (clip) loop.pitch = 0.75f + speed * 0.03f;
+        if (loopUp <= 0f && loop.isPlaying) { loop.Stop(); loop.clip = null; }
+    }
+
+    /// The music steps back while the game is stopped.
+    public static void Hush(bool on)
+    {
+        quiet = on ? 0.35f : 1f;
+        music.volume = Music * 0.6f * quiet;
+        if (on) loop.Pause(); else loop.UnPause();
+    }
 
     public static void Song(AudioClip clip)
     {
